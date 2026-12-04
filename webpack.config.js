@@ -4,7 +4,6 @@ const webpack = require('webpack'),
   env = require('./utils/env'),
   CleanWebpackPlugin = require('clean-webpack-plugin'),
   CopyWebpackPlugin = require('copy-webpack-plugin'),
-  HtmlWebpackPlugin = require('html-webpack-plugin'),
   WriteFilePlugin = require('write-file-webpack-plugin');
 
 // load the secrets
@@ -23,6 +22,9 @@ if (fileSystem.existsSync(secretsPath)) {
   alias['secrets'] = secretsPath;
 }
 
+const TARGET = env.TARGET;
+const BUILD_DIR = path.join(__dirname, 'build', TARGET);
+
 const IS_DEV = (env.NODE_ENV === 'development');
 
 const options = {
@@ -36,7 +38,7 @@ const options = {
     notHotReload: ['frontendInterface']
   },
   output: {
-    path: path.join(__dirname, 'build'),
+    path: BUILD_DIR,
     filename: '[name].bundle.js'
   },
   module: {
@@ -63,37 +65,28 @@ const options = {
   },
   plugins: [
     // clean the build folder
-    new CleanWebpackPlugin(['build']),
+    new CleanWebpackPlugin([BUILD_DIR]),
     // expose and write the allowed env vars on the compiled bundle
     new webpack.DefinePlugin({
       'process.env.NODE_ENV': JSON.stringify(env.NODE_ENV)
     }),
     new CopyWebpackPlugin([{
+      from: 'src/popup.html'
+    }, {
       from: 'src/manifest.json',
-      transform: function(content, path) {
+      transform: function(content) {
         // generates the manifest file using the package.json informations
+        // shared manifest + browser specific overrides
+        const targetManifest = JSON.parse(
+          fileSystem.readFileSync(path.join(__dirname, 'src', `manifest.${TARGET}.json`), 'utf8')
+        );
         const manifestData = Object.assign({
           description: process.env.npm_package_description,
           version: process.env.npm_package_version,
-        }, JSON.parse(content.toString()));
+        }, JSON.parse(content.toString()), targetManifest);
         return Buffer.from(JSON.stringify(manifestData))
       }
     }]),
-    new HtmlWebpackPlugin({
-      template: path.join(__dirname, 'src', 'popup.html'),
-      filename: 'popup.html',
-      chunks: ['popup']
-    }),
-    new HtmlWebpackPlugin({
-      template: path.join(__dirname, 'src', 'options.html'),
-      filename: 'options.html',
-      chunks: ['options']
-    }),
-    new HtmlWebpackPlugin({
-      template: path.join(__dirname, 'src', 'background.html'),
-      filename: 'background.html',
-      chunks: ['background']
-    }),
     new WriteFilePlugin()
   ]
 };
