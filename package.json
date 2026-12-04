@@ -1,6 +1,6 @@
 {
   "name": "super-productivity-chrome-extension",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "description": "Allows communication with jira and idle time tracking for super productivity inside the browser.",
   "scripts": {
     "build:chrome": "cross-env NODE_ENV=production TARGET=chrome node utils/build.js && cd build/chrome && zip -r ../../sp-ext-chrome.zip .",
