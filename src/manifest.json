@@ -1,8 +1,5 @@
 {
   "name": "Super Productivity",
-  "background": {
-    "service_worker": "background.bundle.js"
-  },
   "action": {
     "default_popup": "popup.html",
     "default_icon": "icon_32x32.png"

@@ -1,10 +1,14 @@
 {
   "name": "super-productivity-chrome-extension",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "description": "Allows communication with jira and idle time tracking for super productivity inside the browser.",
   "scripts": {
-    "build": "cross-env NODE_ENV=production node utils/build.js && zip -r sp-ext.zip ./build",
-    "build-dev": "cross-env NODE_ENV=development node utils/build.js && zip -r sp-ext.zip ./build",
+    "build:chrome": "cross-env NODE_ENV=production TARGET=chrome node utils/build.js && cd build/chrome && zip -r ../../sp-ext-chrome.zip .",
+    "build:firefox": "cross-env NODE_ENV=production TARGET=firefox node utils/build.js && cd build/firefox && zip -r ../../sp-ext-firefox.zip .",
+    "build": "npm run build:chrome && npm run build:firefox",
+    "build-dev:chrome": "cross-env NODE_ENV=development TARGET=chrome node utils/build.js",
+    "build-dev:firefox": "cross-env NODE_ENV=development TARGET=firefox node utils/build.js",
+    "build-dev": "npm run build-dev:chrome && npm run build-dev:firefox",
     "start": "node utils/webserver.js",
     "start-production": "cross-env NODE_ENV=production node utils/webserver.js"
   },
@@ -16,7 +20,6 @@
     "file-loader": "^0.11.2",
     "fs-extra": "^0.30.0",
     "html-loader": "^0.4.5",
-    "html-webpack-plugin": "5.5.0",
     "style-loader": "^0.13.0",
     "webpack": "3.11.0",
     "webpack-dev-server": "^4.11.1",
